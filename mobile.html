@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>软考工作台 · 手机版</title>
+<style>
+  :root{
+    --bg:#f4f7fb;--surface:#fff;--surface-2:#f8fafc;--border:#e2e8f0;
+    --text:#1e293b;--muted:#64748b;--primary:#2563eb;--primary-soft:#e8f0ff;
+    --cyan:#0891b2;--amber:#b45309;--amber-soft:#fff5e6;--green:#047857;
+    --green-soft:#e7f7f0;--red:#b91c1c;--red-soft:#feecec;
+    --shadow:0 1px 2px rgba(15,23,42,.05),0 6px 18px rgba(15,23,42,.05);
+    --radius:16px;--safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;font-size:14px}
+  a{color:var(--primary);text-decoration:none}
+  button,input,select{font-family:inherit;font-size:16px}
+  .wrap{max-width:520px;margin:0 auto;padding:0 14px}
+
+  /* 顶部 */
+  .topbar{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#2563eb,#0891b2);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;box-shadow:0 2px 10px rgba(37,99,235,.2)}
+  .topbar-inner{max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:.2px}
+  .brand-mark{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:12px;font-weight:800;border:1px solid rgba(255,255,255,.35)}
+  .topbar .meta{font-size:11px;opacity:.9;text-align:right;line-height:1.35}
+
+  /* 统计条 */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:10px 8px;text-align:center;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:19px;line-height:1.2;color:var(--primary)}
+  .stat span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+
+  /* 面板 */
+  main{padding-bottom:calc(76px + var(--safe-bottom))}
+  section.panel{display:none;animation:fade .18s ease}
+  section.panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .section-head{margin:4px 0 12px}
+  .section-head h2{margin:0;font-size:18px;letter-spacing:-.2px}
+  .section-head p{margin:4px 0 0;color:var(--muted);font-size:12.5px}
+
+  /* 卡片 */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-pad{padding:16px}
+  .card+.card{margin-top:12px}
+  .note{background:var(--amber-soft);border:1px solid #ffe1b3;color:#7c4a03;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.7}
+  .note.blue{background:var(--primary-soft);border-color:#cfe0ff;color:#1e40af}
+  .note.green{background:var(--green-soft);border-color:#bfe6d5;color:#065f46}
+
+  /* 标签 / 文本 */
+  .tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+  .tag.high{background:var(--red-soft);color:var(--red)}
+  .tag.mid{background:var(--primary-soft);color:var(--primary)}
+  .tag.low{background:var(--green-soft);color:var(--green)}
+  .tag.gray{background:#eef2f7;color:var(--muted)}
+  .tag.amber{background:var(--amber-soft);color:var(--amber)}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .strong{font-weight:700}
+  .row{display:flex;align-items:center;gap:8px}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .wrap-flex{flex-wrap:wrap}
+  .mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+
+  /* 筛选控件 */
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .filters .full{grid-column:1/-1}
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.3px}
+  select,input[type=text]{width:100%;height:42px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);padding:0 11px;font-size:16px;outline:none;appearance:none;-webkit-appearance:none}
+  select{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%2364748b' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+  select:focus,input[type=text]:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .btn{min-height:42px;border:1px solid var(--border);background:#fff;color:var(--text);border-radius:10px;padding:0 16px;font-size:15px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.ghost{background:var(--primary-soft);border-color:#c9dcff;color:var(--primary)}
+  .btn.block{width:100%}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* 真题卡片 */
+  .paper-card{padding:14px}
+  .paper-card .pc-title{font-size:15px;font-weight:700;line-height:1.4}
+  .paper-card .pc-meta{font-size:12px;color:var(--muted);margin-top:3px}
+  .paper-card .pc-subject{font-size:13px;margin-top:9px;padding:8px 10px;background:var(--surface-2);border-radius:9px}
+  .pc-links{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+  .link-btn{display:inline-flex;align-items:center;gap:3px;padding:7px 11px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:700;min-height:36px}
+  .link-btn.alt{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+  .empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:13px}
+  .more{padding:14px 0 4px;text-align:center}
+
+  /* 报名 */
+  .timeline-item{position:relative;padding:0 0 16px 24px;border-left:2px solid #dbeafe;margin-left:6px}
+  .timeline-item:last-child{border-left-color:transparent;padding-bottom:0}
+  .timeline-item:before{content:"";position:absolute;left:-6px;top:4px;width:11px;height:11px;border-radius:50%;background:#fff;border:3px solid var(--primary)}
+  .timeline-item h4{margin:0 0 3px;font-size:13.5px}
+  .timeline-item p{margin:0;color:var(--muted);font-size:12.5px}
+  .entry-grid{display:grid;grid-template-columns:1fr;gap:9px}
+  .entry{border:1px solid var(--border);border-radius:12px;padding:12px 13px;background:var(--surface-2)}
+  .entry b{display:block;font-size:13.5px}
+  .entry span{font-size:12px;color:var(--muted)}
+  .entry a{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:700}
+  .fee-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+  .fee-box{border:1px solid var(--border);border-radius:12px;padding:11px 12px;background:var(--surface)}
+  .fee-box span{display:block;font-size:11.5px;color:var(--muted)}
+  .fee-box b{font-size:15px;color:var(--primary)}
+  .fee-card{padding:13px 14px}
+  .fee-card .fee-name{font-size:14px;font-weight:700}
+  .fee-card .fee-rule{font-size:12px;color:var(--muted);margin-top:2px}
+  .fee-card .fee-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+  .fee-cell{background:var(--surface-2);border-radius:8px;padding:7px 4px;text-align:center}
+  .fee-cell span{display:block;font-size:10.5px;color:var(--muted)}
+  .fee-cell b{font-size:13px;color:var(--text)}
+
+  /* 资格 */
+  .qual{padding:14px}
+  .qual h4{margin:0;font-size:15px}
+  .qual .desc{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .fit{font-size:12px;background:var(--surface-2);border-radius:9px;padding:8px 10px;margin-top:9px;color:#475569}
+  .stars{color:#d97706;letter-spacing:1px;font-size:12px}
+  .radio-row{display:flex;gap:7px;flex-wrap:wrap}
+  .radio-chip{position:relative}
+  .radio-chip input{position:absolute;opacity:0;pointer-events:none}
+  .radio-chip label{display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border:1px solid var(--border);border-radius:999px;font-size:13px;cursor:pointer;background:#fff;color:var(--muted);font-weight:600}
+  .radio-chip input:checked+label{background:var(--primary-soft);border-color:#93c5fd;color:var(--primary);font-weight:700}
+  .form-block{margin-bottom:16px}
+  .form-block h4{margin:0 0 8px;font-size:13px}
+  .result-card{padding:14px;margin-bottom:10px;background:linear-gradient(120deg,#fff,#f8fbff)}
+  .result-card h4{margin:0 0 6px;font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .result-card p{margin:0;font-size:12.5px;color:var(--muted)}
+  .rank{width:22px;height:22px;border-radius:7px;background:var(--primary);color:#fff;display:inline-grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+
+  /* Java */
+  .java-card{border-left:4px solid var(--primary)}
+  .java-card.alt{border-left-color:var(--cyan)}
+  .java-card.optional{border-left-color:#cbd5e1}
+  .match-item{padding:12px 0;border-bottom:1px solid #eef2f7}
+  .match-item:last-child{border-bottom:none;padding-bottom:0}
+  .match-item h4{margin:0 0 6px;font-size:14px}
+  .match-item .line{font-size:12.5px;margin-top:4px}
+
+  /* 计划 */
+  .progress{height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#0891b2);transition:width .3s}
+  .week-card{padding:14px}
+  .week-card.done{opacity:.62}
+  .week-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .week-card h4{margin:0;font-size:14.5px}
+  .week-check{width:26px;height:26px;accent-color:var(--primary);flex:none;cursor:pointer}
+  .week-goal{font-size:13px;font-weight:700;margin-top:8px}
+  .week-line{font-size:12.5px;color:var(--muted);margin-top:5px;padding-left:10px;border-left:2px solid #dbeafe}
+  .week-line b{color:var(--text);font-weight:700}
+  .rhythm-grid{display:grid;grid-template-columns:1fr;gap:9px}
+  .rhythm-grid .card h4{margin:0 0 4px;font-size:13.5px}
+  .rhythm-grid .card p{margin:0;font-size:12.5px;color:var(--muted)}
+
+  /* 底部导航 */
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:var(--safe-bottom);box-shadow:0 -2px 12px rgba(15,23,42,.05)}
+  .bottom-nav .nav-item{border:0;background:none;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:10.5px;font-weight:600;cursor:pointer;min-height:54px}
+  .bottom-nav .nav-item.active{color:var(--primary)}
+  .bottom-nav .nav-item svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .bottom-nav .nav-item.active svg{stroke-width:2.2}
+
+  footer{margin:22px 0 10px;padding:16px 0;color:var(--muted);font-size:11.5px;line-height:1.7;border-top:1px solid var(--border)}
+  footer a{font-weight:600}
+  @media(min-width:521px){.stats{max-width:520px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-mark">软考</span><span>软考工作台</span></div>
+    <div class="meta">手机端 · 2026-12-03<br>2027 计划待发布</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>27</b><span>官方资格</span></div>
+    <div class="stat"><b>20</b><span>2026 在考</span></div>
+    <div class="stat"><b id="statPapers">—</b><span>真题索引</span></div>
+    <div class="stat"><b>30+</b><span>地区费用</span></div>
+  </div>
+
+  <main>
+    <!-- 真题 -->
+    <section class="panel active" id="papers">
+      <div class="section-head"><h2>历年真题索引</h2><p>按等级 / 资格 / 年份 / 批次 / 科目检索 · 覆盖 2021—2026</p></div>
+      <div class="note">官方不公开完整原卷，网络版本多为「考生回忆版」。本页<strong>不托管试题全文</strong>，仅提供分类索引与来源入口：热门科目给出已核验汇总页，其余给出定制检索链接。</div>
+      <div class="card card-pad mt12">
+        <div class="filters">
+          <div class="field"><label>等级</label><select id="fLevel"><option value="">全部等级</option><option>高级</option><option>中级</option><option>初级</option></select></div>
+          <div class="field"><label>资格</label><select id="fQual"><option value="">全部资格</option></select></div>
+          <div class="field"><label>年份</label><select id="fYear"><option value="">全部年份</option></select></div>
+          <div class="field"><label>批次</label><select id="fSeason"><option value="">全部批次</option><option value="上">上半年</option><option value="下">下半年</option></select></div>
+          <div class="field full"><label>关键词</label><input type="text" id="fKeyword" placeholder="如：案例 / 论文 / 网络工程师"></div>
+          <div class="field full"><button class="btn block" id="btnReset">重置筛选</button></div>
+        </div>
+      </div>
+      <div id="paperList" class="mt12"></div>
+      <div class="more"><button class="btn ghost" id="btnMore">加载更多</button></div>
+    </section>
+
+    <!-- 报名 -->
+    <section class="panel" id="signup">
+      <div class="section-head"><h2>报名入口、时间与费用</h2><p>统一入口为中国计算机技术职业资格网；各省错峰报名、费用自主定价。</p></div>
+      <div class="btn-row mt8"><a class="btn primary" href="https://www.ruankao.org.cn/" target="_blank" rel="noopener">官方报名网站 ↗</a><a class="btn" href="https://bm.ruankao.org.cn/" target="_blank" rel="noopener">报名平台 ↗</a></div>
+
+      <div class="card card-pad mt12">
+        <div class="between"><h4 style="margin:0;font-size:15px">2026 上半年</h4><span class="tag gray">已结束</span></div>
+        <div class="timeline-item mt12"><h4>报名填报</h4><p>3 月 23 日 9:00 — 3 月 31 日 17:00（多地错峰）</p></div>
+        <div class="timeline-item"><h4>网上缴费</h4><p>3 月 23 日 9:00 — 4 月 1 日 17:00</p></div>
+        <div class="timeline-item"><h4>考试</h4><p>5 月 23 日 — 26 日，计算机化考试</p></div>
+      </div>
+      <div class="card card-pad">
+        <div class="between"><h4 style="margin:0;font-size:15px">2026 下半年</h4><span class="tag gray">已结束</span></div>
+        <div class="timeline-item mt12"><h4>报名填报</h4><p>8 月 17 日 9:00 — 8 月 25 日 17:00（多地错峰）</p></div>
+        <div class="timeline-item"><h4>网上缴费</h4><p>8 月 17 日 9:00 — 8 月 26 日 17:00</p></div>
+        <div class="timeline-item"><h4>考试</h4><p>10 月 24 日 — 27 日，计算机化考试</p></div>
+      </div>
+      <div class="card card-pad">
+        <div class="between"><h4 style="margin:0;font-size:15px">2027 上半年</h4><span class="tag amber">预测 · 未发布</span></div>
+        <div class="timeline-item mt12"><h4>年度计划</h4><p>预计 2027 年 1—2 月由官方发布</p></div>
+        <div class="timeline-item"><h4>报名窗口</h4><p>预计 3 月中旬—4 月中旬，各省错峰 7—20 天</p></div>
+        <div class="timeline-item"><h4>考试</h4><p>预计 5 月下旬（往年规律推算，非官方日期）</p></div>
+      </div>
+
+      <div class="section-head mt16"><h2 style="font-size:16px">快捷入口</h2></div>
+      <div class="entry-grid">
+        <div class="entry"><b>官方首页</b><span>考试安排、大纲与教材发布</span><br><a href="https://www.ruankao.org.cn/" target="_blank" rel="noopener">ruankao.org.cn ↗</a></div>
+        <div class="entry"><b>报名平台</b><span>统一网上报名与缴费入口</span><br><a href="https://bm.ruankao.org.cn/" target="_blank" rel="noopener">bm.ruankao.org.cn ↗</a></div>
+        <div class="entry"><b>报考指南</b><span>资格说明、报考流程与政策</span><br><a href="https://www.ruankao.org.cn/guide/main.html" target="_blank" rel="noopener">查看报考指南 ↗</a></div>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h4 style="margin:0 0 10px;font-size:15px">报名前必做清单</h4>
+        <div class="small muted">
+          <div>① 下载「国家网络身份认证」APP 完成实名认证与人脸识别（2025 年起接入）。</div>
+          <div class="mt8">② 准备白底免冠证件照，并使用报名平台自带照片验证工具处理。</div>
+          <div class="mt8">③ 按工作地 / 居住地选择考区，部分省份要求属地证明。</div>
+          <div class="mt8">④ 审核通过后及时缴费，<strong>缴费成功才算报名成功</strong>，一般不予退费。</div>
+          <div class="mt8">⑤ 一次只能报考一个资格；不限学历、资历、年龄，可直接报高级。</div>
+          <div class="mt8">⑥ 考前一周自行打印准考证，具体批次与时间以准考证为准。</div>
+        </div>
+      </div>
+
+      <div class="section-head mt16"><h2 style="font-size:16px">各省报名费用</h2><p>按初级/中级 2 科、高级 3 科估算，仅作预算参考</p></div>
+      <input type="text" id="fRegion" placeholder="搜索地区，如：广东">
+      <div class="fee-summary">
+        <div class="fee-box"><span>主流区间（按科）</span><b>60—75 元</b></div>
+        <div class="fee-box"><span>高级常见总价</span><b>180—300 元</b></div>
+        <div class="fee-box"><span>免费地区</span><b>辽宁（大连除外）</b></div>
+        <div class="fee-box"><span>计价方式</span><b>按科 / 按级别</b></div>
+      </div>
+      <div id="feeList"></div>
+      <div class="note mt12">收费标准来源为公开汇总与中国教育在线、希赛网及各地考试通知，可能存在调整。最终以<strong>本人考区当次报名简章</strong>公布金额为准。</div>
+    </section>
+
+    <!-- 资格 -->
+    <section class="panel" id="equiv">
+      <div class="section-head"><h2>全部资格类型</h2><p>官方目录 27 个资格 · 2026 实际开考 20 个</p></div>
+      <div class="btn-row">
+        <select id="qLevel" style="flex:1;min-width:120px"><option value="">全部等级</option><option>高级</option><option>中级</option><option>初级</option></select>
+        <select id="qStatus" style="flex:1;min-width:120px"><option value="">全部状态</option><option value="on">2026 在考</option><option value="off">暂停 / 未安排</option></select>
+      </div>
+      <div id="qualList" class="mt12"></div>
+
+      <div class="card card-pad mt16">
+        <h3 style="margin:0 0 3px;font-size:17px">选择建议生成器</h3>
+        <p class="small muted" style="margin:0 0 16px">选择目标、基础与时间，生成 3 个匹配资格。</p>
+        <div class="form-block"><h4>主要目标</h4><div class="radio-row" data-group="goal">
+          <div class="radio-chip"><input type="radio" name="goal" id="g1" value="title"><label for="g1">职称 / 落户加分</label></div>
+          <div class="radio-chip"><input type="radio" name="goal" id="g2" value="pm"><label for="g2">项目管理</label></div>
+          <div class="radio-chip"><input type="radio" name="goal" id="g3" value="tech"><label for="g3">技术深耕</label></div>
+          <div class="radio-chip"><input type="radio" name="goal" id="g4" value="start"><label for="g4">快速入门拿证</label></div>
+        </div></div>
+        <div class="form-block"><h4>现有基础</h4><div class="radio-row" data-group="base">
+          <div class="radio-chip"><input type="radio" name="base" id="b1" value="zero"><label for="b1">零基础 / 非 IT</label></div>
+          <div class="radio-chip"><input type="radio" name="base" id="b2" value="dev"><label for="b2">软件开发</label></div>
+          <div class="radio-chip"><input type="radio" name="base" id="b3" value="ops"><label for="b3">网络 / 运维 / 安全</label></div>
+          <div class="radio-chip"><input type="radio" name="base" id="b4" value="pm"><label for="b4">项目管理 / 实施</label></div>
+        </div></div>
+        <div class="form-block"><h4>可投入时间</h4><div class="radio-row" data-group="time">
+          <div class="radio-chip"><input type="radio" name="time" id="t1" value="short"><label for="t1">2 个月以内</label></div>
+          <div class="radio-chip"><input type="radio" name="time" id="t2" value="mid"><label for="t2">2—4 个月</label></div>
+          <div class="radio-chip"><input type="radio" name="time" id="t3" value="long"><label for="t3">4 个月以上</label></div>
+        </div></div>
+        <button class="btn primary block" id="btnRecommend">生成推荐</button>
+      </div>
+      <div class="note blue mt12">通用判断：<strong>中级性价比最高</strong>，覆盖大多数岗位；<strong>高级</strong>适合评职称、投标资质与一线城市积分，但需考论文；<strong>初级</strong>适合零基础入门。职称聘任与落户政策各地不同，请以当地人社部门规定为准。</div>
+      <div id="recommendResult" class="mt12"></div>
+    </section>
+
+    <!-- Java -->
+    <section class="panel" id="java">
+      <div class="section-head"><h2>Java 开发工程师建议</h2><p>结合 Java 技术栈给出报考优先级、能力短板与备考节奏。</p></div>
+      <div class="btn-row mt8">
+        <button class="btn ghost" id="btnJavaPapers">筛选软件设计师真题</button>
+        <button class="btn ghost" id="btnJavaQuick">生成同款推荐</button>
+      </div>
+      <div class="note blue mt12">核心结论：<strong>首选中级「软件设计师」</strong>——与 Java 岗位能力重合最高、上下半年均开考、性价比最佳；工作 5 年以上且走技术负责人 / 架构路线，再冲<strong>高级「系统架构设计师」</strong>或「系统分析师」。</div>
+
+      <div class="card card-pad java-card mt12">
+        <div class="between"><h4 style="margin:0;font-size:16px">软件设计师</h4><span class="tag mid">中级 · 首选</span></div>
+        <p class="small muted" style="margin:8px 0">难度 3/5 · 上下半年均开考 · 基础知识 + 应用技术</p>
+        <p class="small" style="margin:0">你的面向对象、数据结构、UML、设计模式、数据库与 Web 基础可直接复用。上午选择题提分快，下午案例以设计题为主，是 Java 开发最平滑的拿证路径。</p>
+        <div class="fit"><strong>建议：</strong>工作 0—5 年、想评中级职称或夯实计算机基础时优先报考。</div>
+        <a class="small mt8" style="display:inline-block" href="https://www.ruankao.org.cn/article/content/bkzn/02_15.html" target="_blank" rel="noopener">官方说明 ↗</a>
+      </div>
+      <div class="card card-pad java-card alt">
+        <div class="between"><h4 style="margin:0;font-size:16px">系统架构设计师</h4><span class="tag high">高级 · 进阶</span></div>
+        <p class="small muted" style="margin:8px 0">难度 5/5 · 上下半年均开考 · 综合 + 案例 + 论文</p>
+        <p class="small" style="margin:0">分布式、微服务、缓存消息、分库分表、技术选型都是案例素材。短板在架构风格与质量属性的规范化表达、论文写作，需提前准备 2—3 个真实项目案例。</p>
+        <div class="fit"><strong>建议：</strong>5 年以上开发经验、技术负责人或目标岗位要求高级资质时报考。</div>
+        <a class="small mt8" style="display:inline-block" href="https://www.ruankao.org.cn/article/content/bkzn/03_03.html" target="_blank" rel="noopener">官方说明 ↗</a>
+      </div>
+      <div class="card card-pad java-card optional">
+        <div class="between"><h4 style="margin:0;font-size:16px">系统分析师</h4><span class="tag high">高级 · 备选</span></div>
+        <p class="small muted" style="margin:8px 0">难度 5/5 · 上下半年均开考 · 综合 + 案例 + 论文</p>
+        <p class="small" style="margin:0">偏需求分析与系统方案设计，适合善于业务建模、写技术方案的 Java 开发者。与架构设计师同属高级，二选一即可。</p>
+        <div class="fit"><strong>建议：</strong>想从纯编码转向需求分析 / 业务架构时报考。</div>
+        <a class="small mt8" style="display:inline-block" href="https://www.ruankao.org.cn/article/content/bkzn/03_02.html" target="_blank" rel="noopener">官方说明 ↗</a>
+      </div>
+
+      <div class="card card-pad mt16">
+        <h4 style="margin:0 0 3px;font-size:15px">能力匹配与短板</h4>
+        <p class="small muted" style="margin:0 0 10px">按 Java 常见经验逐项对照，优先补齐「规范化表达」类短板。</p>
+        <div id="javaMatch"></div>
+      </div>
+
+      <div class="card card-pad mt12">
+        <h4 style="margin:0 0 3px;font-size:15px">备考节奏（软件设计师）</h4>
+        <p class="small muted" style="margin:0 0 12px">按 10 周、每天 1.5—2 小时估算；高级在此基础上增加论文专项。</p>
+        <div class="timeline-item"><h4>第 1—2 周 · 摸底与框架</h4><p>做 1 套近年真题定位短板，对照官方考试说明梳理知识框架。</p></div>
+        <div class="timeline-item"><h4>第 3—6 周 · 上午题主攻</h4><p>按章节刷选择题：数据结构与算法、设计模式、UML、数据库、网络与安全，错题按知识点归档。</p></div>
+        <div class="timeline-item"><h4>第 7—9 周 · 下午案例专项</h4><p>限时完成应用技术真题，练习结构化作答：设计依据 → 结构/流程图 → 权衡理由。</p></div>
+        <div class="timeline-item"><h4>第 10 周 · 套卷冲刺</h4><p>2—3 套真题全真模拟，只回复盘错题与高频考点，不再刷新难题。</p></div>
+        <div class="note mt8">冲高级时：论文提前准备 2—3 个项目案例，每篇练到 120 分钟稳定成文；三科须同一次考试全部达 45 分。</div>
+      </div>
+      <div class="note mt12">软考不限学历、资历与年龄，Java 开发者可直接报高级。取得中级可聘任工程师职务，高级可聘任高级工程师职务，具体政策各地各单位不同，请以当地人社部门与用人单位规定为准。<a href="https://www.ruankao.org.cn/" target="_blank" rel="noopener">报名入口 ↗</a></div>
+    </section>
+
+    <!-- 计划 -->
+    <section class="panel" id="plan">
+      <div class="section-head"><h2>10 周备考时间表</h2><p id="planSubtitle">按周拆解任务、真题与输出物；勾选进度自动保存在本机。</p></div>
+      <div class="card card-pad">
+        <select id="planTarget">
+          <option value="designer">中级 · 软件设计师（Java 首选）</option>
+          <option value="architect">高级 · 系统架构设计师（进阶）</option>
+        </select>
+        <div class="between mt12"><strong id="planProgressText">已完成 0 / 10 周</strong><button class="btn" id="btnPlanExport" style="min-height:34px;padding:0 12px;font-size:13px">导出文本</button></div>
+        <div class="progress mt8"><i id="planBar" style="width:0%"></i></div>
+        <div class="btn-row mt12">
+          <button class="btn" id="btnPlanPapers" style="flex:1">查看对应真题</button>
+          <button class="btn" id="btnPlanReset" style="flex:1">重置进度</button>
+        </div>
+      </div>
+      <div class="rhythm-grid mt12" id="planRhythm"></div>
+      <div id="planList" class="mt12"></div>
+      <div class="note mt12">执行建议：① 真题按「整套摸底 → 分章节专项 → 全真计时 → 只回复盘错题」推进；② 高级三科须同一次考试全部达 45 分，单科成绩不保留；③ 论文至少准备 3 个可替换项目案例；④ 职称聘任与落户政策各地不同，请以当地人社部门规定为准。</div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>数据来源：</strong><a href="https://www.ruankao.org.cn/guide/main.html" target="_blank" rel="noopener">中国计算机技术职业资格网 · 报考指南</a> · 深圳/广州/山西 2026 考务通知 · 希赛网与环球网校真题入口 · 中国教育在线费用汇总。</div>
+    <div class="mt8">免责声明：本页为信息聚合与备考导航工具，不替代官方通知；真题入口多为第三方站点或考生回忆版，准确性请自行核验。2027 年时间均为基于往年规律的预测，非正式安排。</div>
+  </footer>
+</div>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-item active" data-target="papers" aria-label="真题">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><span>真题</span>
+  </button>
+  <button class="nav-item" data-target="signup" aria-label="报名">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 18h7"/></svg><span>报名</span>
+  </button>
+  <button class="nav-item" data-target="equiv" aria-label="资格">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg><span>资格</span>
+  </button>
+  <button class="nav-item" data-target="java" aria-label="Java路径">
+    <svg viewBox="0 0 24 24"><path d="M8 6L2 12l6 6M16 6l6 6-6 6M14 4l-4 16"/></svg><span>Java路径</span>
+  </button>
+  <button class="nav-item" data-target="plan" aria-label="计划">
+    <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span>计划</span>
+  </button>
+</nav>
+
+<script>
+const OFFICIAL = {
+  '信息系统项目管理师':'03_01','系统分析师':'03_02','系统架构设计师':'03_03','网络规划设计师':'03_04','系统规划与管理师':'03_05',
+  '软件评测师':'02_14','软件设计师':'02_15','软件过程能力评估师':'02_16','网络工程师':'02_24','多媒体应用设计师':'02_34',
+  '嵌入式系统设计师':'02_35','计算机辅助设计师':'02_36','电子商务设计师':'02_37','系统集成项目管理工程师':'02_43',
+  '信息系统监理师':'02_44','信息安全工程师':'02_47','数据库系统工程师':'02_45','信息系统管理工程师':'02_46',
+  '计算机硬件工程师':'02_55','信息技术支持工程师':'02_54',
+  '程序员':'01_18','网络管理员':'01_28','多媒体应用制作技术员':'01_38','电子商务技术员':'01_39',
+  '信息系统运行管理员':'01_48','网页制作员':'01_59','信息处理技术员':'01_58'
+};
+const officialUrl = name => 'https://www.ruankao.org.cn/article/content/bkzn/' + OFFICIAL[name] + '.html';
+
+const QUALS = [
+ {name:'信息系统项目管理师',level:'高级',track:'信息系统',active:true,rule:'gaoxiang',difficulty:5,tags:['管理','热门','职称','论文','项目'],fit:'有项目管理经验、希望评职称或提升管理竞争力的人',desc:'高级最热门，项目管理方向；考综合知识、案例分析、论文三科，近年仅上半年开考。'},
+ {name:'系统分析师',level:'高级',track:'计算机软件',active:true,rule:'both',difficulty:5,tags:['开发','设计','架构','技术','论文'],fit:'有软件开发经验、想转向需求分析与系统设计的人',desc:'偏需求分析与系统架构设计，含论文科目，上下半年均有安排。'},
+ {name:'系统架构设计师',level:'高级',track:'计算机软件',active:true,rule:'both',difficulty:5,tags:['架构','开发','技术','职称','论文'],fit:'资深开发、技术负责人与架构师',desc:'面向系统架构设计能力，含论文科目，技术深度要求较高。'},
+ {name:'网络规划设计师',level:'高级',track:'计算机网络',active:true,rule:'h2',difficulty:5,tags:['网络','运维','技术','论文'],fit:'网络工程、数据中心与骨干网络规划从业者',desc:'高级网络方向，含论文科目，通常下半年开考。'},
+ {name:'系统规划与管理师',level:'高级',track:'信息服务',active:true,rule:'h2',difficulty:4,tags:['运维','管理','职称','论文','IT服务'],fit:'IT 运维、服务管理、ITIL / ITSS 从业者',desc:'偏 IT 服务规划与运维管理，含论文科目，通常下半年开考。'},
+ {name:'软件评测师',level:'中级',track:'计算机软件',active:true,rule:'h1',difficulty:3,tags:['测试','技术','入门'],fit:'测试工程师或想转入软件测试的人',desc:'软件测试方向与质量保障，通常上半年开考。'},
+ {name:'软件设计师',level:'中级',track:'计算机软件',active:true,rule:'both',difficulty:3,tags:['开发','热门','技术','算法'],fit:'有编程基础、想夯实算法与设计能力的人',desc:'中级报考大户之一，覆盖数据结构、算法、设计模式等。'},
+ {name:'软件过程能力评估师',level:'中级',track:'计算机软件',active:false,rule:'none',difficulty:3,tags:['管理','技术'],fit:'关注软件过程改进的人员',desc:'官方目录资格，近年未见常规开考安排，请以当年通知为准。'},
+ {name:'网络工程师',level:'中级',track:'计算机网络',active:true,rule:'both',difficulty:3,tags:['网络','热门','运维','技术'],fit:'网络运维、通信与集成实施人员',desc:'中级热门科目，考基础知识与应用技术，上下半年均开考。'},
+ {name:'多媒体应用设计师',level:'中级',track:'计算机应用技术',active:true,rule:'h2',difficulty:3,tags:['设计','技术'],fit:'多媒体产品设计与开发人员',desc:'偏多媒体应用设计，通常下半年开考。'},
+ {name:'嵌入式系统设计师',level:'中级',track:'计算机应用技术',active:true,rule:'h1',difficulty:4,tags:['开发','嵌入式','技术'],fit:'嵌入式软件开发与硬件底层开发者',desc:'涉及嵌入式系统软硬件协同设计，通常上半年开考。'},
+ {name:'计算机辅助设计师',level:'中级',track:'计算机应用技术',active:false,rule:'none',difficulty:3,tags:['设计','技术'],fit:'CAD / 辅助设计相关从业者',desc:'官方目录资格，近年未见常规开考安排，请以当年通知为准。'},
+ {name:'电子商务设计师',level:'中级',track:'信息服务',active:true,rule:'h1',difficulty:2,tags:['产品','运营','入门','商务'],fit:'电商产品、运营与系统设计人员',desc:'偏电商系统规划与运营支撑，通常上半年开考。'},
+ {name:'系统集成项目管理工程师',level:'中级',track:'信息服务',active:true,rule:'both',difficulty:3,tags:['管理','热门','入门','项目'],fit:'零基础转项目管理、IT 项目实施与投标人员',desc:'中级管理类热门，俗称「中项」，上下半年均开考。'},
+ {name:'信息系统监理师',level:'中级',track:'信息服务',active:true,rule:'h1',difficulty:2,tags:['管理','文档','项目','入门'],fit:'信息化监理、甲方项目管理人员',desc:'偏信息化工程监理规范与文档，通常上半年开考。'},
+ {name:'信息安全工程师',level:'中级',track:'信息安全',active:true,rule:'h2',difficulty:4,tags:['安全','热门','技术','运维'],fit:'安全运维、等保合规与渗透测试人员',desc:'安全方向热门科目，通常下半年开考。'},
+ {name:'数据库系统工程师',level:'中级',track:'计算机软件',active:true,rule:'h1',difficulty:3,tags:['数据','技术'],fit:'DBA、数据开发与数据架构人员',desc:'数据库设计、事务与优化方向，通常上半年开考。'},
+ {name:'信息系统管理工程师',level:'中级',track:'信息服务',active:true,rule:'h2',difficulty:2,tags:['运维','管理','入门'],fit:'IT 运维与信息系统管理人员',desc:'偏信息系统运行维护与管理，通常下半年开考。'},
+ {name:'计算机硬件工程师',level:'中级',track:'计算机硬件',active:false,rule:'none',difficulty:3,tags:['硬件','技术'],fit:'硬件研发相关从业者',desc:'官方目录资格，近年未见常规开考安排，请以当年通知为准。'},
+ {name:'信息技术支持工程师',level:'中级',track:'信息服务',active:false,rule:'none',difficulty:3,tags:['运维','支持'],fit:'技术支持工程师',desc:'官方目录资格，近年未见常规开考安排，请以当年通知为准。'},
+ {name:'程序员',level:'初级',track:'计算机软件',active:true,rule:'h2',difficulty:1,tags:['开发','入门','技术'],fit:'编程入门者与在校学生',desc:'初级开发方向，考基础知识与应用技术，通常下半年开考。'},
+ {name:'网络管理员',level:'初级',track:'计算机网络',active:true,rule:'h2',difficulty:1,tags:['网络','入门','运维'],fit:'网络运维入门者与院校学生',desc:'初级网络方向，通常下半年开考。'},
+ {name:'多媒体应用制作技术员',level:'初级',track:'计算机应用技术',active:false,rule:'none',difficulty:1,tags:['设计','入门'],fit:'多媒体制作入门人员',desc:'官方目录资格，近年未见常规开考安排，请以当年通知为准。'},
+ {name:'电子商务技术员',level:'初级',track:'信息服务',active:false,rule:'none',difficulty:1,tags:['商务','入门'],fit:'电商技术入门人员',desc:'官方目录资格，近年未见常规开考安排，请以当年通知为准。'},
+ {name:'信息系统运行管理员',level:'初级',track:'信息服务',active:true,rule:'h1',difficulty:1,tags:['运维','入门','技术'],fit:'信息系统运维入门人员',desc:'初级运维方向，通常上半年开考。'},
+ {name:'网页制作员',level:'初级',track:'计算机应用技术',active:false,rule:'none',difficulty:1,tags:['开发','入门'],fit:'网页制作入门人员',desc:'官方目录资格，近年未见常规开考安排，请以当年通知为准。'},
+ {name:'信息处理技术员',level:'初级',track:'计算机应用技术',active:true,rule:'both',difficulty:1,tags:['办公','入门','热门'],fit:'零基础、办公软件应用熟练者',desc:'初级入门热门，考办公信息处理，上下半年均开考。'}
+];
+const YEARS = [2026,2025,2024,2023,2022,2021];
+const LEVEL_ORDER = {'高级':0,'中级':1,'初级':2};
+function seasonsFor(q, year){
+  if(!q.active) return [];
+  if(q.rule === 'both') return ['上','下'];
+  if(q.rule === 'h1') return ['上'];
+  if(q.rule === 'h2') return ['下'];
+  if(q.rule === 'gaoxiang') return year <= 2023 ? ['上','下'] : ['上'];
+  return [];
+}
+function searchLink(q, year, season, subject){
+  const term = year + '年' + (season==='上'?'上半年':'下半年') + '软考 ' + q.name + ' ' + subject + ' 真题 答案 考生回忆版';
+  return 'https://www.bing.com/search?q=' + encodeURIComponent(term);
+}
+const DIRECT = {
+  '信息系统项目管理师':{label:'历年真题汇总页',url:'https://www.educity.cn/rk/5540021.html'},
+  '网络工程师':{label:'真题资料下载页',url:'https://m.hqwx.com/ziliao/class_wlgcs/0/35489/'},
+  '系统集成项目管理工程师':{label:'2026 上真题节选',url:'https://m.kokojia.com/article/87089.html'}
+};
+const PAPERS = [];
+QUALS.filter(q=>q.active).forEach(q=>{
+  YEARS.forEach(year=>{
+    seasonsFor(q,year).forEach(season=>{
+      ['综合知识 / 案例分析 / 论文','基础知识 / 应用技术'].forEach(subject=>{
+        if(q.level==='高级' && subject.startsWith('基础')) return;
+        if(q.level!=='高级' && subject.startsWith('综合')) return;
+        PAPERS.push({level:q.level,name:q.name,year,season,subject,q});
+      });
+    });
+  });
+});
+document.getElementById('statPapers').textContent = PAPERS.length;
+
+const fLevel=document.getElementById('fLevel'), fQual=document.getElementById('fQual'), fYear=document.getElementById('fYear'), fSeason=document.getElementById('fSeason'), fKeyword=document.getElementById('fKeyword');
+const paperList=document.getElementById('paperList');
+let paperLimit=20;
+function fillQualOptions(){
+  const selected=fQual.value;
+  fQual.innerHTML='<option value="">全部资格</option>' + QUALS.filter(q=>q.active && (!fLevel.value || q.level===fLevel.value)).map(q=>'<option>'+q.name+'</option>').join('');
+  if([...fQual.options].some(o=>o.value===selected)) fQual.value=selected;
+}
+YEARS.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y+' 年';fYear.appendChild(o);});
+function renderPapers(){
+  const kw=fKeyword.value.trim().toLowerCase();
+  const list=PAPERS.filter(p=>
+    (!fLevel.value||p.level===fLevel.value) &&
+    (!fQual.value||p.name===fQual.value) &&
+    (!fYear.value||p.year===Number(fYear.value)) &&
+    (!fSeason.value||p.season===fSeason.value) &&
+    (!kw || (p.name+p.subject+p.level).toLowerCase().includes(kw))
+  ).sort((a,b)=> b.year-a.year || LEVEL_ORDER[a.level]-LEVEL_ORDER[b.level] || a.name.localeCompare(b.name,'zh'));
+  document.getElementById('btnMore').style.display = list.length>paperLimit ? 'inline-flex' : 'none';
+  paperList.innerHTML = list.slice(0,paperLimit).map(p=>{
+    const tagClass=p.level==='高级'?'high':p.level==='中级'?'mid':'low';
+    const direct=DIRECT[p.name];
+    const directHtml=direct && ((p.year===2026 && p.season==='上') || p.name==='信息系统项目管理师') ? '<a class="link-btn" href="'+direct.url+'" target="_blank" rel="noopener">'+direct.label+' ↗</a> ' : '';
+    return '<div class="card paper-card">'+
+      '<div class="between"><div class="pc-title">'+p.name+'</div><span class="tag '+tagClass+'">'+p.level+'</span></div>'+
+      '<div class="pc-meta">'+p.year+' 年 · '+(p.season==='上'?'上半年':'下半年')+' · <span class="tag gray">考生回忆版</span></div>'+
+      '<div class="pc-subject">'+p.subject+'</div>'+
+      '<div class="pc-links">'+directHtml+'<a class="link-btn alt" href="'+searchLink(p.q,p.year,p.season,p.subject)+'" target="_blank" rel="noopener">精准检索 ↗</a><a class="link-btn alt" href="'+officialUrl(p.name)+'" target="_blank" rel="noopener">考纲 ↗</a></div>'+
+    '</div>';
+  }).join('') || '<div class="card"><div class="empty">没有符合条件的真题索引，请调整筛选条件。</div></div>';
+}
+fLevel.addEventListener('change',()=>{fillQualOptions();paperLimit=20;renderPapers();});
+[fQual,fYear,fSeason].forEach(el=>el.addEventListener('change',()=>{paperLimit=20;renderPapers();}));
+fKeyword.addEventListener('input',()=>{paperLimit=20;renderPapers();});
+document.getElementById('btnReset').onclick=()=>{fLevel.value='';fYear.value='';fSeason.value='';fKeyword.value='';fillQualOptions();paperLimit=20;renderPapers();};
+document.getElementById('btnMore').onclick=()=>{paperLimit+=20;renderPapers();};
+fillQualOptions();renderPapers();
+
+const FEES=[
+ ['北京','每人每科 57 元',114,114,171],['天津','初级/中级 150 元，高级 225 元',150,150,225],
+ ['河北','报名费 10 元 + 上机费 73 元/科',156,156,229],['山西','初级/中级 170 元，高级 255 元',170,170,255],
+ ['辽宁','免费（大连除外）',0,0,0],['吉林','考务费 18 元/科 + 考试费 65 元/科',166,166,249],
+ ['上海','报名费 10 元 + 考务费 60 元/科',130,130,190],['江苏','初级/中级 170 元，高级 240 元',170,170,240],
+ ['浙江','初级/中级 200 元，高级 300 元',200,200,300],['宁波','初级/中级 200 元，高级 300 元',200,200,300],
+ ['安徽','每人每科 68 元',136,136,204],['福建','初级/中级 180 元，高级 270 元',180,180,270],
+ ['江西','初级 69 元/科，中级/高级 78 元/科',138,156,234],['山东','每人每科 68 元',136,136,204],
+ ['河南','考务费 65 元/科 + 上机费 85 元',null,null,null],['湖北','初级/中级 200 元，高级 300 元（信息处理技术员 170 元）',200,200,300],
+ ['湖南','初级 130 元，中级 160 元，高级 190 元',130,160,190],['广东','每人每科 73 元',146,146,219],
+ ['广西','每人每科 68 元',136,136,204],['海南','客观题 65 元/科，主观题 68 元/科',null,null,null],
+ ['重庆','初级 100 元，中级 120 元，高级 180 元（近次参考）',100,120,180],['四川','每人每科 68 元',136,136,204],
+ ['贵州','每人每科 65 元',130,130,195],['云南','初级/中级 100 元，高级 150 元',100,100,150],
+ ['陕西','初级/中级 180 元，高级 270 元',180,180,270],['甘肃','每人每科 68 元',136,136,204],
+ ['宁夏','报名费 10 元 + 考务费 50 元/科',110,110,160],['新疆','初级/中级 106 元，高级 164 元',106,106,164],
+ ['黑龙江','每人每科 73 元',146,146,219],['西藏','每人每科 85 元',170,170,255]
+];
+const feeList=document.getElementById('feeList');
+function renderFees(){
+  const kw=document.getElementById('fRegion').value.trim();
+  const cell=v=>v===null?'<b class="muted" style="font-size:12px">按通知</b>':(v===0?'<b class="tag low">免费</b>':'<b>¥'+v+'</b>');
+  const list=FEES.filter(f=>!kw||f[0].includes(kw));
+  feeList.innerHTML = list.map(f=>'<div class="card fee-card">'+
+    '<div class="between"><div class="fee-name">'+f[0]+'</div></div>'+
+    '<div class="fee-rule">'+f[1]+'</div>'+
+    '<div class="fee-row"><div class="fee-cell"><span>初级</span>'+cell(f[2])+'</div><div class="fee-cell"><span>中级</span>'+cell(f[3])+'</div><div class="fee-cell"><span>高级</span>'+cell(f[4])+'</div></div>'+
+  '</div>').join('') || '<div class="card"><div class="empty">未找到该地区</div></div>';
+}
+document.getElementById('fRegion').addEventListener('input',renderFees);
+renderFees();
+
+const qualList=document.getElementById('qualList');
+function renderQuals(){
+  const lv=document.getElementById('qLevel').value, st=document.getElementById('qStatus').value;
+  const list=QUALS.filter(q=>(!lv||q.level===lv) && (!st || (st==='on'?q.active:!q.active)));
+  qualList.innerHTML=list.map(q=>{
+    const tagClass=q.level==='高级'?'high':q.level==='中级'?'mid':'low';
+    return '<div class="card qual">'+
+      '<div class="between"><h4>'+q.name+'</h4><span class="tag '+tagClass+'">'+q.level+'</span></div>'+
+      '<div class="row mt8"><span class="tag '+(q.active?'low':'gray')+'">'+(q.active?'2026 在考':'暂停/未安排')+'</span><span class="small muted">'+q.track+'</span></div>'+
+      '<p class="desc">'+q.desc+'</p>'+
+      '<div class="fit"><strong>适合：</strong>'+q.fit+'</div>'+
+      '<div class="between mt8"><span class="stars">难度 '+'★'.repeat(q.difficulty)+'☆'.repeat(5-q.difficulty)+'</span><a href="'+officialUrl(q.name)+'" target="_blank" rel="noopener" class="small">官方说明 ↗</a></div>'+
+    '</div>';
+  }).join('') || '<div class="card"><div class="empty">没有符合条件的资格</div></div>';
+}
+document.getElementById('qLevel').addEventListener('change',renderQuals);
+document.getElementById('qStatus').addEventListener('change',renderQuals);
+renderQuals();
+
+const JAVA_MATCH=[
+  ['软件设计师','面向对象、UML、设计模式、数据结构、算法、数据库、Web 基础','软件工程过程、标准化文档、知识产权与法规、专业英语','首选，随时可报'],
+  ['系统架构设计师','分布式、微服务、缓存与消息、分库分表、技术选型经验','架构风格与质量属性、案例答题规范、论文结构','5 年以上经验'],
+  ['系统分析师','需求建模、UML、系统方案设计、业务理解','需求工程方法论、领域建模、论文写作','偏需求方向'],
+  ['数据库系统工程师','SQL、事务、索引、数据层调优经验','关系代数、规范化理论、分布式数据库基础','数据密集型项目'],
+  ['信息安全工程师','Spring Security、JWT、HTTPS、等保整改经验','密码学基础、安全法规、等级保护流程','安全方向转型'],
+  ['系统集成项目管理工程师','接口联调、跨团队协作、项目交付经验','项目管理十大领域、计算题、文档规范','仅在转管理时']
+];
+document.getElementById('javaMatch').innerHTML=JAVA_MATCH.map(m=>
+  '<div class="match-item"><h4>'+m[0]+'</h4>'+
+  '<div class="line"><strong>可复用：</strong><span class="muted">'+m[1]+'</span></div>'+
+  '<div class="line"><strong>需补短板：</strong><span class="muted">'+m[2]+'</span></div>'+
+  '<div class="line"><strong>报考时机：</strong><span class="tag mid">'+m[3]+'</span></div></div>'
+).join('');
+
+function checked(name){const el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:'';}
+function recommend(){
+  const goal=checked('goal'), base=checked('base'), time=checked('time');
+  if(!goal||!base||!time){document.getElementById('recommendResult').innerHTML='<div class="note">请先完成三个选项。</div>';return;}
+  const goalMap={
+    title:{高级:4,中级:1,初级:0,tags:{管理:2,热门:2,职称:3,论文:1}},
+    pm:{高级:2,中级:3,初级:0,tags:{管理:4,项目:3,热门:1,入门:1}},
+    tech:{高级:1,中级:3,初级:1,tags:{开发:3,网络:3,安全:3,数据:2,测试:2,架构:3,技术:1}},
+    start:{高级:-3,中级:1,初级:4,tags:{入门:4,热门:2,办公:2}}
+  };
+  const baseMap={
+    zero:{高级:-4,中级:0,初级:4,tags:{入门:3,办公:2,管理:1}},
+    dev:{高级:2,中级:3,初级:-1,tags:{开发:4,架构:3,设计:2,数据:2,测试:2,算法:2}},
+    ops:{高级:2,中级:3,初级:-1,tags:{网络:4,运维:4,安全:3,IT服务:3,数据:1}},
+    pm:{高级:3,中级:3,初级:-1,tags:{管理:4,项目:4,文档:2,IT服务:2}}
+  };
+  const timeMap={short:{高级:-3,中级:-1,初级:3},mid:{高级:0,中级:3,初级:1},long:{高级:3,中级:1,初级:0}};
+  const goalText={title:'职称 / 落户加分',pm:'项目管理',tech:'技术深耕',start:'快速入门拿证'}[goal];
+  const baseText={zero:'零基础 / 非 IT',dev:'软件开发',ops:'网络 / 运维 / 安全',pm:'项目管理 / 实施'}[base];
+  const timeText={short:'2 个月以内',mid:'2—4 个月',long:'4 个月以上'}[time];
+  const ranked=QUALS.filter(q=>q.active).map(q=>{
+    let score=0; const reasons=[];
+    score+=goalMap[goal][q.level];score+=baseMap[base][q.level];score+=timeMap[time][q.level];
+    q.tags.forEach(t=>{
+      if(goalMap[goal].tags[t]){score+=goalMap[goal].tags[t];if(goalMap[goal].tags[t]>=2&&reasons.length<3)reasons.push('匹配目标「'+goalText+'」');}
+      if(baseMap[base].tags[t]){score+=baseMap[base].tags[t];if(baseMap[base].tags[t]>=3&&reasons.length<4)reasons.push('契合你的'+baseText+'背景');}
+    });
+    if(time==='short'&&q.difficulty<=2){score+=2;}
+    if(time==='long'&&q.difficulty>=4){score+=2;}
+    if(q.level==='高级'&&goal!=='title'&&time!=='long'){score-=2;}
+    return {q,score,reasons:[...new Set(reasons)]};
+  }).sort((a,b)=>b.score-a.score).slice(0,3);
+  document.getElementById('recommendResult').innerHTML=
+    '<div class="note blue" style="margin-bottom:10px">已按「'+goalText+' · '+baseText+' · '+timeText+'」匹配，以下为备考优先级建议。</div>'+
+    ranked.map((r,i)=>{
+      const cls=r.q.level==='高级'?'high':r.q.level==='中级'?'mid':'low';
+      const why=r.reasons.length?r.reasons.join('；'):'综合难度、开考频次与通用性较匹配';
+      return '<div class="card result-card"><h4><span class="rank">'+(i+1)+'</span>'+r.q.name+' <span class="tag '+cls+'">'+r.q.level+'</span></h4>'+
+        '<p><strong class="strong">推荐理由：</strong>'+why+'。'+r.q.fit+'。</p>'+
+        '<p style="margin-top:6px">开考：'+(r.q.rule==='both'?'上下半年均开考':r.q.rule==='h1'?'通常上半年':r.q.rule==='h2'?'通常下半年':r.q.rule==='gaoxiang'?'近年通常仅上半年':'以当年通知为准')+' · 难度 '+r.q.difficulty+'/5 · <a href="'+officialUrl(r.q.name)+'" target="_blank" rel="noopener">官方说明 ↗</a></p></div>';
+    }).join('');
+}
+document.getElementById('btnRecommend').addEventListener('click',recommend);
+
+const PLANS={
+  designer:{
+    name:'软件设计师（中级）',
+    subtitle:'Java 开发首选 · 工作日 1.5—2 小时 + 周末 3 小时 · 目标：两科一次通过',
+    rhythm:[
+      ['工作日 · 1.5 小时','通勤 30 分钟刷选择题，晚上 60 分钟攻一个专题；一次只做一件事。'],
+      ['周末 · 3 小时/天','周六上午限时套题，周日下午复盘错题并整理输出物；周日晚上留白。'],
+      ['每日闭环','做题 → 标错因 → 回教材 → 次日重做。错题按「知识点」和「题型」两类归档。']
+    ],
+    weeks:[
+      ['第 1 周','摸底定位','做 1 套近年真题摸底，对照官方考试说明圈出盲区','计算机基础、软硬件体系结构；先建框架','暂不练案例，熟悉题型、分值与时间分配','2025 下真题 1 套 + 盲区清单'],
+      ['第 2 周','数据结构','吃透线性表、树、图、排序与查找、复杂度分析','重点练算法复杂度推导与存储结构选择题','算法设计题 2 道，练习写伪代码','2024 上上午题 + 算法错题卡'],
+      ['第 3 周','设计与建模','面向对象、UML、设计模式与 Java 框架对照','语言特性、OO 三大特性、UML 图识读','UML 补全题 + 设计模式应用题','2023 下案例 + 模式映射表'],
+      ['第 4 周','软件工程','开发模型、测试、项目管理、质量与度量','过程模型、测试层次、CMMI、进度计算','过程改进类 / 测试类案例题','2022 上案例 + 过程流程图'],
+      ['第 5 周','数据库','关系代数、SQL、范式、事务与并发控制','ER 模型、范式判定、SQL 语法细节','ER 图补全 + SQL 设计题','2021 下案例 + SQL/范式速查'],
+      ['第 6 周','网络与安全','OSI/TCPIP、子网划分、路由、安全基础、法规','子网计算、路由协议、加密与认证','网络拓扑题 + 安全策略题','2025 上上午题 + 子网计算表'],
+      ['第 7 周','综合串讲','知识产权、标准化、专业英语与高频考点串联','上午题限时 75 分钟，练涂卡节奏','整套真题模拟一次，核对答案','2024 下整套 + 错题二刷'],
+      ['第 8 周','案例专项','四类案例集中突破：设计、UML、数据库、算法','上午错题回炉，只做错过的知识点','每周 3 套下午题，每题限时作答','3 套下午题 + 个人答题模板'],
+      ['第 9 周','全真模拟','2 套真题全真计时，训练体力和取舍','75 题限时 120 分钟','应用技术限时 150 分钟','2 套模拟 + 估分表 + 错题本终版'],
+      ['第 10 周','冲刺复盘','只看错题本与高频考点，不再刷新难题','公式、口诀、易混概念速览','回看答题结构与书写规范','2026 最新回忆版 + 考前清单']
+    ]
+  },
+  architect:{
+    name:'系统架构设计师（高级）',
+    subtitle:'Java 技术负责人进阶 · 工作日 2 小时 + 周末 4 小时 · 目标：三科同次通过',
+    rhythm:[
+      ['工作日 · 2 小时','60 分钟综合知识专题 + 60 分钟案例或论文素材积累；论文每周至少动笔一次。'],
+      ['周末 · 4 小时/天','半天做综合+案例限时套题，半天写/改论文；把项目经验转成结构化表达。'],
+      ['每日闭环','技术点 → 架构决策 → 量化效果。项目素材按「背景/问题/方案/结果」四段记录。']
+    ],
+    weeks:[
+      ['第 1 周','摸底与选题','了解三科评分结构，做 1 套综合真题摸底，盘点可写论文的项目','计算机基础与架构基础；先建知识框架','论文：确定 3 个候选项目，列素材清单','2025 下综合 1 套 + 项目素材清单'],
+      ['第 2 周','架构基础','硬件、操作系统、网络基础与架构风格、质量属性','架构风格 vs 质量属性对照记忆','案例：架构风格识别题；论文：第 1 篇背景与问题段','质量属性对照表 + 论文片段 1'],
+      ['第 3 周','需求与建模','需求工程、UML、领域模型与系统设计','需求获取/分析/验证方法','案例：需求建模题；论文：第 1 篇完整初稿','论文初稿 1（需求方向）'],
+      ['第 4 周','架构设计','ATAM、架构权衡、设计原则与评估方法','架构权衡与质量属性场景','案例：架构权衡分析题；论文：第 2 篇初稿','论文初稿 2 + ATAM 流程图'],
+      ['第 5 周','分布式中间件','微服务、缓存、消息队列、分库分表、CAP 与一致性','分布式理论与技术选型辨析','案例：高并发架构设计；论文：补技术决策与量化数据','架构决策记录模板 + 论文 2 修订'],
+      ['第 6 周','安全与可靠性','安全架构、容错、灾备、性能与可用性设计','安全模型、加密认证、可靠性指标','案例：安全/质量属性题；论文：第 3 篇初稿','论文初稿 3 + 安全清单'],
+      ['第 7 周','数据与新技术','分布式数据库、NoSQL、大数据、云原生与边缘计算','数据架构与新技术选型','案例：数据架构题；论文：三篇互相评改','论文定稿 3 篇'],
+      ['第 8 周','案例专项','综合错题回炉，案例限时训练','只回复盘错过的知识点','案例 2 小时做 3—5 题；论文 120 分钟手写 1 篇','限时记录表 + 错题二刷'],
+      ['第 9 周','全真模拟','按真实节奏完成 1—2 套三科模拟','综合知识 90 分钟','案例 90 分钟 + 论文 120 分钟','三科估分表 + 最后错题本'],
+      ['第 10 周','冲刺复盘','固定论文模板，回看高频考点与易混概念','质量属性、架构风格、安全与分布式口诀','论文模板：背景→问题→方案→效果→数据','考前清单 + 准考证打印']
+    ]
+  }
+};
+const PROGRESS_KEY='ruankao_plan_progress_v1';
+let progress={designer:Array(10).fill(false),architect:Array(10).fill(false)};
+try{
+  const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null');
+  if(saved){['designer','architect'].forEach(k=>{if(Array.isArray(saved[k])&&saved[k].length===10)progress[k]=saved[k];});}
+}catch(e){}
+function saveProgress(){try{localStorage.setItem(PROGRESS_KEY,JSON.stringify(progress));}catch(e){}}
+const planTarget=document.getElementById('planTarget');
+const planList=document.getElementById('planList');
+function currentPlan(){return planTarget.value;}
+function updatePlanProgress(){
+  const done=progress[currentPlan()].filter(Boolean).length;
+  document.getElementById('planProgressText').textContent='已完成 '+done+' / 10 周';
+  document.getElementById('planBar').style.width=(done*10)+'%';
+}
+function renderPlan(){
+  const p=PLANS[currentPlan()];
+  document.getElementById('planSubtitle').textContent=p.subtitle;
+  document.getElementById('planRhythm').innerHTML=p.rhythm.map(r=>'<div class="card card-pad"><h4>'+r[0]+'</h4><p>'+r[1]+'</p></div>').join('');
+  planList.innerHTML=p.weeks.map((w,i)=>'<div class="card week-card'+(progress[currentPlan()][i]?' done':'')+'" data-i="'+i+'">'+
+    '<div class="week-head"><h4>'+w[0]+' · '+w[1]+'</h4><input type="checkbox" class="week-check" data-i="'+i+'" '+(progress[currentPlan()][i]?'checked':'')+' aria-label="标记'+w[0]+'完成"></div>'+
+    '<div class="week-goal">'+w[2]+'</div>'+
+    '<div class="week-line"><b>上午/综合：</b>'+w[3]+'</div>'+
+    '<div class="week-line"><b>案例/论文：</b>'+w[4]+'</div>'+
+    '<div class="week-line"><b>真题输出：</b>'+w[5]+'</div>'+
+  '</div>').join('');
+  updatePlanProgress();
+}
+planTarget.addEventListener('change',renderPlan);
+planList.addEventListener('change',e=>{
+  if(!e.target.classList||!e.target.classList.contains('week-check'))return;
+  const i=Number(e.target.dataset.i);
+  progress[currentPlan()][i]=e.target.checked;
+  e.target.closest('.week-card').classList.toggle('done',e.target.checked);
+  saveProgress();updatePlanProgress();
+});
+document.getElementById('btnPlanReset').addEventListener('click',()=>{
+  if(window.confirm && !window.confirm('确定清空当前资格的全部勾选进度吗？'))return;
+  progress[currentPlan()]=Array(10).fill(false);saveProgress();renderPlan();
+});
+document.getElementById('btnPlanExport').addEventListener('click',()=>{
+  const p=PLANS[currentPlan()];
+  const lines=[p.name+' · 10 周备考计划',p.subtitle,'',
+    ...p.weeks.map((w,i)=>'【'+w[0]+' · '+w[1]+'】'+(progress[currentPlan()][i]?' [已完成]':' [未完成]')+'\n目标：'+w[2]+'\n上午题/综合：'+w[3]+'\n下午案例/论文：'+w[4]+'\n真题与输出：'+w[5]+'\n')];
+  const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='软考10周备考计划-'+p.name+'.txt';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+});
+document.getElementById('btnPlanPapers').addEventListener('click',()=>{
+  const isArch=currentPlan()==='architect';
+  fLevel.value=isArch?'高级':'中级';fillQualOptions();fQual.value=isArch?'系统架构设计师':'软件设计师';
+  fYear.value='';fSeason.value='';fKeyword.value='';paperLimit=20;renderPapers();activateTab('papers');
+});
+renderPlan();
+
+function activateTab(target){
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.target===target));
+  document.querySelectorAll('section.panel').forEach(p=>p.classList.toggle('active',p.id===target));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>activateTab(btn.dataset.target)));
+document.getElementById('btnJavaPapers').addEventListener('click',()=>{
+  fLevel.value='中级'; fillQualOptions(); fQual.value='软件设计师';
+  fYear.value=''; fSeason.value=''; fKeyword.value=''; paperLimit=20; renderPapers(); activateTab('papers');
+});
+document.getElementById('btnJavaQuick').addEventListener('click',()=>{
+  document.getElementById('g3').checked=true;
+  document.getElementById('b2').checked=true;
+  document.getElementById('t2').checked=true;
+  recommend();
+  activateTab('equiv');
+});
+</script>
+</body>
+</html>
